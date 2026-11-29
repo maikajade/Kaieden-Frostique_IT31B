@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales History | Kaieden Frostique</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Poppins", Arial, sans-serif;
+            background: #F8F5EF;
+            color: #4E342E;
+        }
+
+        /* =========================
+           SIDEBAR (same as dashboard)
+        ========================= */
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 240px;
+            height: 100vh;
+            background: #795548;
+            color: #FFFFFF;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin-bottom: 45px;
+        }
+
+        .admin-label {
+            text-align: center;
+            font-size: 13px;
+            color: #E9DFD0;
+            margin-bottom: 30px;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 13px 15px;
+            margin-bottom: 10px;
+            color: #FFFFFF;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #6D4C41;
+        }
+
+        .logout {
+            margin-top: auto;
+            background: #6D4C41;
+        }
+
+        .logout:hover {
+            background: #5D4037 !important;
+        }
+
+        /* =========================
+           MAIN CONTENT (same as dashboard)
+        ========================= */
+
+        .main-content {
+            margin-left: 240px;
+            min-height: 100vh;
+            padding: 35px 40px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+
+        .topbar h1 {
+            color: #795548;
+            font-size: 28px;
+        }
+
+        .welcome {
+            color: #8D7B72;
+            font-size: 14px;
+        }
+
+        .year-filter {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #8D7B72;
+        }
+
+        .year-filter select {
+            padding: 8px 12px;
+            border: 1px solid #EEE5DC;
+            border-radius: 8px;
+            background: #FFFFFF;
+            color: #795548;
+            font-family: inherit;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        /* =========================
+           STAT CARDS (same as dashboard)
+        ========================= */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        .stat-card {
+            background: #FFFFFF;
+            border-radius: 15px;
+            padding: 24px;
+            box-shadow: 0 5px 20px rgba(121, 85, 72, 0.10);
+            border-left: 5px solid #795548;
+        }
+
+        .stat-card h3 {
+            font-size: 13px;
+            color: #8D7B72;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .stat-card .number {
+            font-size: 28px;
+            font-weight: bold;
+            color: #795548;
+        }
+
+        .stat-card.pending { border-left-color: #C49A6C; }
+        .stat-card.completed { border-left-color: #6B8E6B; }
+        .stat-card.sales { border-left-color: #81A6C9; }
+
+        /* =========================
+           CHART CONTAINER (same as orders container)
+        ========================= */
+
+        .orders-container {
+            background: #FFFFFF;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(121, 85, 72, 0.10);
+        }
+
+        .orders-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .orders-header h2 {
+            color: #795548;
+            font-size: 20px;
+        }
+
+        .orders-header span {
+            color: #8D7B72;
+            font-size: 13px;
+        }
+
+        .chart-wrap {
+            position: relative;
+            height: 360px;
+        }
+
+        .empty-state {
+            display: none;
+            text-align: center;
+            padding-top: 18px;
+            color: #9B8980;
+            font-size: 14px;
+        }
+
+        /* =========================
+           RESPONSIVE (same as dashboard)
+        ========================= */
+
+        @media (max-width: 1000px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 700px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+                padding: 20px;
+            }
+
+            .logo { margin-bottom: 15px; }
+            .admin-label { margin-bottom: 15px; }
+            .logout { margin-top: 10px; }
+
+            .main-content {
+                margin-left: 0;
+                padding: 25px 20px;
+            }
+
+            .stats { grid-template-columns: 1fr; }
+
+            .topbar { display: block; }
+            .welcome { margin-top: 8px; }
+            .year-filter { margin-top: 14px; }
+        }
+    
+        html.staff .admin-only { display: none; }
+        .toolbar { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:18px; }
+        .toolbar input, .toolbar select { padding:10px 12px; border:1px solid #E5DBCE; border-radius:8px; background:#fff; color:#4E342E; font-family:inherit; }
+        .toolbar input { flex:1; min-width:200px; }
+        .table-wrap { overflow-x:auto; }
+        table.archive { width:100%; border-collapse:collapse; font-size:13px; }
+        table.archive th { text-align:left; padding:12px 10px; background:#F8F5EF; color:#4E342E; }
+        table.archive td { padding:12px 10px; border-bottom:1px solid #F0E8DC; vertical-align:top; }
+        .pill { display:inline-block; padding:4px 11px; border-radius:20px; font-size:11px; font-weight:600; }
+        .pill.completed { background:#E4EFE4; color:#2f7d4f; }
+        .pill.cancelled { background:#F3DCDC; color:#B85C5C; }
+        .view-btn { background:#795548; color:#fff; border:none; padding:7px 13px; border-radius:6px; font-size:11px; cursor:pointer; }
+        .a-modal { position:fixed; inset:0; background:rgba(62,48,40,.55); display:none; align-items:center; justify-content:center; padding:20px; z-index:50; }
+        .a-modal.show { display:flex; }
+        .a-box { background:#F8F5EF; border-radius:12px; padding:26px; width:520px; max-width:100%; max-height:90vh; overflow-y:auto; }
+        .a-box h2 { color:#795548; margin-bottom:14px; }
+        .a-row { display:flex; justify-content:space-between; gap:16px; padding:8px 0; border-bottom:1px solid #E5DBCE; font-size:13px; }
+        .a-row span:first-child { color:#89796B; }
+        .a-row span:last-child { text-align:right; max-width:300px; word-break:break-word; }
+        .a-close { margin-top:18px; width:100%; padding:12px; background:#795548; color:#fff; border:none; border-radius:8px; cursor:pointer; font-family:inherit; }
+</style>
+</head>
+
+<body>
+
+    <!-- =========================
+         SIDEBAR
+    ========================= -->
+
+    <aside class="sidebar">
+        <div class="logo">KAIEDEN FROSTIQUE</div>
+        <div class="admin-label">ADMIN PANEL</div>
+        <a href="admindashboard.html">Dashboard</a>
+        <a href="adminarchive.html" class="active">Sales History</a>
+        <a href="admininventory.html">Inventory</a>
+        <a href="adminsales.html" class="admin-only">Sales</a>
+        <a href="adminsettings.html" class="admin-only">Settings</a>
+        <a href="#" class="logout" id="logoutBtn">Logout</a>
+    </aside>
+
+    <main class="main-content">
+
+        <div class="topbar">
+            <div>
+                <h1>Sales History</h1>
+                <p class="welcome">Completed and cancelled orders. These cannot be deleted.</p>
+            </div>
+        </div>
+
+        <section class="orders-container">
+
+            <div class="orders-header">
+                <h2>Sales History</h2>
+                <span id="archiveCount">0 orders</span>
+            </div>
+
+            <div class="toolbar">
+                <input type="text" id="archiveSearch" placeholder="Search order number, customer or cake" autocomplete="off">
+                <select id="archiveFilter">
+                    <option value="all">All</option>
+                    <option value="completed">Completed</option>
+                    <option value="cancelled">Cancelled</option>
+                </select>
+            </div>
+
+            <div class="table-wrap">
+                <table class="archive">
+                    <thead>
+                        <tr>
+                            <th>Order Number</th>
+                            <th>Customer</th>
+                            <th>Order</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Payment</th>
+                            <th>Date Closed</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="archiveBody"></tbody>
+                </table>
+            </div>
+
+            <p class="empty-state" id="archiveEmpty" style="display:none;">No sales history yet.</p>
+
+        </section>
+
+    </main>
+
+    <div class="a-modal" id="archiveModal">
+        <div class="a-box">
+            <h2>Order Details</h2>
+            <div id="archiveDetails"></div>
+            <button class="a-close" id="archiveClose">Close</button>
+        </div>
+    </div>
+
+    <script>
+        /* ADMIN O STAFF LANG */
+        const isAdmin = localStorage.getItem("adminLoggedIn") === "true";
+        const isStaff = !isAdmin && localStorage.getItem("staffLoggedIn") === "true";
+
+        if (!isAdmin && !isStaff) {
+            window.location.replace("admin.html");
+        }
+        if (isStaff) {
+            document.documentElement.classList.add("staff");
+        }
+
+        document.getElementById("logoutBtn").addEventListener("click", function (event) {
+            event.preventDefault();
+            fetch("API/logout.php").catch(function () {});
+            ["adminLoggedIn", "currentAdmin", "staffLoggedIn", "currentStaff", "currentRole"].forEach(function (key) {
+                localStorage.removeItem(key);
+            });
+            window.location.href = isStaff ? "stafflogin.html" : "admin.html";
+        });
+
+        function esc(v) {
+            return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+                return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+            });
+        }
+
+        function peso(n) {
+            return "₱" + Number(n || 0).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        let archived = [];
+
+        function itemsText(order) {
+            return (order.items || []).map(function (i) {
+                return (i.name || "Cake") + " × " + (i.quantity || 1);
+            }).join(", ");
+        }
+
+        async function loadArchive() {
+            try {
+                const response = await fetch("API/get_orders.php?t=" + Date.now());
+                const data = await response.json();
+                archived = data.success
+                    ? data.orders.filter(function (o) { return Number(o.archived) === 1; })
+                    : [];
+            } catch (error) {
+                archived = [];
+            }
+            render();
+        }
+
+        function render() {
+            const q = document.getElementById("archiveSearch").value.trim().toLowerCase();
+            const f = document.getElementById("archiveFilter").value;
+            const body = document.getElementById("archiveBody");
+
+            const rows = archived.filter(function (o) {
+                const status = String(o.status || "").toLowerCase();
+                if (f !== "all" && status !== f) return false;
+                const hay = (o.orderNumber + " " + o.customerName + " " + itemsText(o)).toLowerCase();
+                return hay.includes(q);
+            });
+
+            body.innerHTML = "";
+            document.getElementById("archiveCount").textContent =
+                rows.length + (rows.length === 1 ? " order" : " orders");
+            document.getElementById("archiveEmpty").style.display = rows.length ? "none" : "block";
+
+            rows.forEach(function (o) {
+                const status = String(o.status || "").toLowerCase();
+                const tr = document.createElement("tr");
+                tr.innerHTML =
+                    "<td>#" + esc(o.orderNumber) + "</td>" +
+                    "<td>" + esc(o.customerName) + "</td>" +
+                    "<td>" + esc(itemsText(o) || "Cake Order") + "</td>" +
+                    "<td>" + peso(o.total) + "</td>" +
+                    '<td><span class="pill ' + esc(status) + '">' + esc(o.status) + "</span></td>" +
+                    "<td>" + esc(o.paymentMethod === "GCash" ? "GCash" : "Cash") + "<br><small>" + esc(o.paymentStatus || "") + "</small></td>" +
+                    "<td>" + esc(o.archivedAt || o.date || "") + "</td>" +
+                    '<td><button class="view-btn" data-id="' + esc(o.id) + '">VIEW</button></td>';
+                body.appendChild(tr);
+            });
+        }
+
+        document.getElementById("archiveBody").addEventListener("click", function (event) {
+            const btn = event.target.closest(".view-btn");
+            if (!btn) return;
+            const o = archived.find(function (x) { return String(x.id) === btn.dataset.id; });
+            if (!o) return;
+
+            const row = function (label, value) {
+                return '<div class="a-row"><span>' + esc(label) + "</span><span>" + value + "</span></div>";
+            };
+
+            let html = row("Order Number", "#" + esc(o.orderNumber));
+            html += row("Customer", esc(o.customerName));
+            if (o.contactNumber) html += row("Contact Number", esc(o.contactNumber));
+            if (o.lastName) {
+                html += row("Last / First / Middle / Suffix",
+                    esc(o.lastName) + " / " + esc(o.firstName) + " / " + esc(o.middleName || "—") + " / " + esc(o.suffix || "—"));
+            }
+            html += row("Items", esc(itemsText(o) || "Cake Order"));
+            html += row("Total", peso(o.total));
+            html += row("Status", esc(o.status));
+            html += row("Payment", esc(o.paymentMethod === "GCash" ? "GCash (Full Payment)" : "Cash (Downpayment + Balance on Delivery)") + " · " + esc(o.paymentStatus || ""));
+            if (o.gcashReference) html += row("Reference No.", esc(o.gcashReference));
+            html += row("Deliver To", esc(o.street || "N/A") + (o.unit ? ", " + esc(o.unit) : ""));
+            if (o.deliveryInstruction) html += row("Instruction", esc(o.deliveryInstruction));
+            if (o.orderNotes) html += row("Order Notes", esc(o.orderNotes));
+            html += row("Ordered", esc(o.date || ""));
+            html += row("Archived", esc(o.archivedAt || ""));
+
+            document.getElementById("archiveDetails").innerHTML = html;
+            document.getElementById("archiveModal").classList.add("show");
+        });
+
+        document.getElementById("archiveClose").addEventListener("click", function () {
+            document.getElementById("archiveModal").classList.remove("show");
+        });
+        document.getElementById("archiveModal").addEventListener("click", function (event) {
+            if (event.target === this) this.classList.remove("show");
+        });
+        document.getElementById("archiveSearch").addEventListener("input", render);
+        document.getElementById("archiveFilter").addEventListener("change", render);
+
+        loadArchive();
+    </script>
+
+</body>
+</html>

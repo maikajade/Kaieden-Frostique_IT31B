@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Ready-Made Cakes | Kaieden Frostique</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+<header>
+    <a href="index.html" class="logo">KAIEDEN FROSTIQUE</a>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="cart.html">Cart</a>
+    </nav>
+</header>
+
+<main>
+
+    <section id="ready-made" class="about-section">
+
+        <h2 class="section-title">Our Ready-Made Cakes</h2>
+
+        <p class="section-subtitle">
+            Pick your favorite and add a little sweetness to your day.
+        </p>
+
+
+        <!-- SEARCH BAR -->
+
+        <div style="
+            max-width: 650px;
+            margin: 0 auto 45px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        ">
+
+            <div style="
+                position: relative;
+                flex: 1;
+            ">
+
+                <span style="
+                    position: absolute;
+                    left: 17px;
+                    top: 50%;
+                    transform: translateY(-50%);
+                    color: var(--muted);
+                    font-size: 18px;
+                    pointer-events: none;
+                ">
+                    ⌕
+                </span>
+
+                <input
+                    type="text"
+                    id="cake-search-input"
+                    placeholder="Search cakes..."
+                    autocomplete="off"
+                    style="
+                        width: 100%;
+                        height: 45px;
+                        padding: 0 40px 0 45px;
+                        background: var(--white);
+                        color: var(--dark);
+                        border: 1px solid var(--border);
+                        border-radius: 5px;
+                        font-family: inherit;
+                        font-size: 13px;
+                        outline: none;
+                    "
+                >
+
+                <button
+                    type="button"
+                    id="search-clear"
+                    aria-label="Clear search"
+                    style="
+                        position: absolute;
+                        right: 12px;
+                        top: 50%;
+                        transform: translateY(-50%);
+                        background: none;
+                        border: none;
+                        color: var(--muted);
+                        font-size: 18px;
+                        cursor: pointer;
+                        display: none;
+                    "
+                >
+                    ×
+                </button>
+
+            </div>
+
+
+            <!-- FILTER BUTTON -->
+
+            <div
+                id="filter-wrapper"
+                style="
+                    position: relative;
+                    flex-shrink: 0;
+                "
+            >
+
+                <button
+                    type="button"
+                    id="filter-button"
+                    title="Filter Cakes"
+                    aria-label="Filter Cakes"
+                    style="
+                        width: 45px;
+                        height: 45px;
+                        flex-shrink: 0;
+                        padding: 0;
+                        margin: 0;
+                        background: var(--white);
+                        color: var(--brown);
+                        border: 1px solid var(--border);
+                        border-radius: 5px;
+                        font-size: 19px;
+                        cursor: pointer;
+                        transition: all 0.3s ease;
+                    "
+                >
+                    ⌛
+                </button>
+
+
+                <!-- FILTER MENU -->
+
+                <div
+                    id="cake-filter-menu"
+                    style="
+                        position: absolute;
+                        top: 52px;
+                        right: 0;
+                        width: 150px;
+                        background: var(--white);
+                        border: 1px solid var(--border);
+                        border-radius: 8px;
+                        box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+                        padding: 6px;
+                        display: none;
+                        z-index: 1000;
+                    "
+                >
+
+                    <button type="button" class="cake-filter-option active-filter" data-filter="all">
+                        All
+                    </button>
+
+                    <button type="button" class="cake-filter-option" data-filter="popular">
+                        Popular
+                    </button>
+
+                    <button type="button" class="cake-filter-option" data-filter="least">
+                        Least Popular
+                    </button>
+
+                    <button type="button" class="cake-filter-option" data-filter="new">
+                        New Cakes
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Cakes are loaded here from the database -->
+        <div class="features" id="cake-list"></div>
+
+        <!-- Keeps the cart script active while cakes load (never visible) -->
+        <span class="ready-made-btn" style="display:none;"></span>
+
+
+        <p
+            id="no-cakes-found"
+            style="
+                display:none;
+                text-align:center;
+                color:var(--muted);
+                margin-top:40px;
+            "
+        >
+            No cakes found.
+        </p>
+
+
+        <div style="text-align:center; margin-top:40px;">
+
+            <p>
+                Prefer something more personal? Design your own cake below!
+            </p>
+
+            <a class="btn" href="custome.html">
+                Customize Your Own Cake
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<footer>
+
+    <h2>KAIEDEN FROSTIQUE</h2>
+
+    <p>
+        <i>Your Imagination, Our Creation</i>
+    </p>
+
+    <p>
+        Created by Kaia, Aeia &amp; Denmart
+    </p>
+
+    <p>
+        © 2026 Kaieden Frostique Custom Cake Studio
+    </p>
+
+</footer>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput = document.getElementById("cake-search-input");
+    const clearButton = document.getElementById("search-clear");
+    const cakeList = document.getElementById("cake-list");
+    const noCakesFound = document.getElementById("no-cakes-found");
+    const filterButton = document.getElementById("filter-button");
+    const filterMenu = document.getElementById("cake-filter-menu");
+    const filterWrapper = document.getElementById("filter-wrapper");
+
+    if (!searchInput || !cakeList || !filterButton || !filterMenu) {
+        return;
+    }
+
+
+    /* =================================================
+       POPULAR / LEAST POPULAR CAKES
+    ================================================= */
+
+    const popularCakes = [
+        "Mango Graham",
+        "Tiramisu Cake",
+        "Blueberry Cheesecake",
+        "Birthday Special Caramel Cake",
+        "UBE Lecheplan Cake",
+        "Chocolate Overload"
+    ];
+
+    const leastPopularCakes = [
+        "Vanilla Bliss",
+        "Brazo De Mercedes",
+        "The Classic Sansrival",
+        "Special Matcha Cake",
+        "Mocha Cake",
+        "Pistachio Cake"
+    ];
+
+    let currentFilter = "all";
+
+
+    /* =================================================
+       LOAD CAKES FROM THE DATABASE
+    ================================================= */
+
+    function peso(amount) {
+        return "₱" + Number(amount).toLocaleString("en-PH", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    }
+
+    function makeButton(className, label, cake) {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = className + " ready-made-btn";
+        button.textContent = label;
+
+        button.setAttribute("data-stock", Number(cake.stock || 0));
+        button.setAttribute("data-cake", cake.name);
+        button.setAttribute("data-price", cake.price);
+        button.setAttribute("data-image", cake.image || "");
+        button.setAttribute("data-flavor", cake.flavor || cake.category || "Ready-Made");
+        button.setAttribute("data-size", cake.size || "Standard");
+        button.setAttribute("data-topping", cake.topping || "As shown");
+        button.setAttribute("data-color", "#795548");
+        button.setAttribute("data-color-name", "As shown");
+
+        return button;
+    }
+
+    function renderCakes(cakes) {
+
+        cakeList.innerHTML = "";
+
+        cakes.forEach(function (cake) {
+
+            const card = document.createElement("div");
+            card.className = "feature";
+            card.setAttribute("data-price", cake.price);
+            card.setAttribute("data-new", Number(cake.id) > 12 ? "true" : "false");
+
+            if (cake.image) {
+
+                const img = document.createElement("img");
+                img.className = "cake-image";
+                img.src = cake.image;
+                img.alt = cake.name;
+                card.appendChild(img);
+
+            } else {
+
+                const placeholder = document.createElement("div");
+                placeholder.style.cssText =
+                    "height:200px;display:flex;align-items:center;justify-content:center;font-size:48px;";
+                placeholder.textContent = "🧁";
+                card.appendChild(placeholder);
+
+            }
+
+            const title = document.createElement("h3");
+            title.textContent = cake.name;
+            card.appendChild(title);
+
+            const description = document.createElement("p");
+            description.textContent =
+                cake.description || "A freshly made ready-made cake from Kaieden Frostique.";
+            card.appendChild(description);
+
+            const price = document.createElement("h3");
+            price.textContent = peso(cake.price);
+            card.appendChild(price);
+
+            const stock = Number(cake.stock || 0);
+
+            if (stock <= 5) {
+                const note = document.createElement("p");
+                note.style.cssText = "font-size:12px;font-weight:600;margin:0 0 8px;color:" +
+                    (stock <= 0 ? "#B85C5C" : "#C58B2B") + ";";
+                note.textContent = stock <= 0 ? "Sold out" : "Only " + stock + " left";
+                card.appendChild(note);
+            }
+
+            const buttons = document.createElement("div");
+
+            if (stock <= 0) {
+
+                const soldOut = document.createElement("button");
+                soldOut.type = "button";
+                soldOut.className = "btn";
+                soldOut.disabled = true;
+                soldOut.textContent = "SOLD OUT";
+                soldOut.style.cssText = "opacity:.55;cursor:not-allowed;";
+                buttons.appendChild(soldOut);
+
+                card.style.opacity = "0.8";
+
+            } else {
+
+                buttons.appendChild(makeButton("basket-btn", "🛒", cake));
+                buttons.appendChild(makeButton("btn buy-now-btn", "BUY NOW", cake));
+            }
+
+            card.appendChild(buttons);
+
+            cakeList.appendChild(card);
+
+        });
+
+    }
+
+    async function loadCakes() {
+
+        try {
+
+            const response = await fetch("API/get_cakes.php");
+            const data = await response.json();
+
+            renderCakes(data.success ? data.cakes : []);
+
+        } catch (error) {
+
+            renderCakes([]);
+
+            if (noCakesFound) {
+                noCakesFound.textContent = "Could not load cakes. Please try again.";
+            }
+
+        }
+
+        searchCakes();
+
+    }
+
+
+    /* =================================================
+       FILTER OPTION DESIGN
+    ================================================= */
+
+    const filterOptions = filterMenu.querySelectorAll(".cake-filter-option");
+
+    filterOptions.forEach(function (option) {
+
+        option.style.display = "block";
+        option.style.width = "100%";
+        option.style.padding = "9px 12px";
+        option.style.border = "none";
+        option.style.background = "transparent";
+        option.style.color = "var(--dark)";
+        option.style.textAlign = "left";
+        option.style.fontFamily = "inherit";
+        option.style.fontSize = "13px";
+        option.style.borderRadius = "5px";
+        option.style.cursor = "pointer";
+        option.style.boxSizing = "border-box";
+        option.style.transition = "all 0.2s ease";
+
+        option.addEventListener("mouseenter", function () {
+            if (option.dataset.filter !== currentFilter) {
+                option.style.background = "var(--beige)";
+            }
+        });
+
+        option.addEventListener("mouseleave", function () {
+            if (option.dataset.filter !== currentFilter) {
+                option.style.background = "transparent";
+            }
+        });
+
+    });
+
+
+    /* =================================================
+       ACTIVE FILTER
+    ================================================= */
+
+    function updateActiveFilter() {
+
+        filterOptions.forEach(function (option) {
+            option.style.background = "transparent";
+            option.style.color = "var(--dark)";
+            option.style.fontWeight = "400";
+        });
+
+        const activeOption = filterMenu.querySelector(
+            '[data-filter="' + currentFilter + '"]'
+        );
+
+        if (activeOption) {
+            activeOption.style.background = "var(--beige)";
+            activeOption.style.color = "var(--brown)";
+            activeOption.style.fontWeight = "600";
+        }
+
+    }
+
+
+    /* =================================================
+       CHECK FILTER
+    ================================================= */
+
+    function getCakeName(cake) {
+        const title = cake.querySelector("h3");
+        return title ? title.textContent.trim() : "";
+    }
+
+    function matchesFilter(cake) {
+
+        const cakeName = getCakeName(cake);
+
+        if (currentFilter === "all") {
+            return true;
+        }
+
+        if (currentFilter === "popular") {
+            return popularCakes.includes(cakeName);
+        }
+
+        if (currentFilter === "least") {
+            return leastPopularCakes.includes(cakeName);
+        }
+
+        if (currentFilter === "new") {
+            return cake.dataset.new === "true";
+        }
+
+        return true;
+
+    }
+
+
+    /* =================================================
+       SEARCH + FILTER
+    ================================================= */
+
+    function searchCakes() {
+
+        const searchValue = searchInput.value.trim().toLowerCase();
+
+        let found = 0;
+
+        Array.from(cakeList.querySelectorAll(".feature")).forEach(function (cake) {
+
+            const titleEl = cake.querySelector("h3");
+            const descEl = cake.querySelector("p");
+
+            const cakeName = titleEl ? titleEl.textContent.toLowerCase() : "";
+            const description = descEl ? descEl.textContent.toLowerCase() : "";
+
+            const matchesSearch =
+                searchValue === "" ||
+                cakeName.includes(searchValue) ||
+                description.includes(searchValue);
+
+            if (matchesSearch && matchesFilter(cake)) {
+                cake.style.display = "";
+                found++;
+            } else {
+                cake.style.display = "none";
+            }
+
+        });
+
+        if (noCakesFound) {
+            noCakesFound.style.display = found === 0 ? "block" : "none";
+        }
+
+        clearButton.style.display = searchValue !== "" ? "block" : "none";
+
+    }
+
+
+    /* =================================================
+       OPEN / CLOSE FILTER
+    ================================================= */
+
+    filterButton.addEventListener("click", function (event) {
+
+        event.stopPropagation();
+
+        filterMenu.style.display =
+            filterMenu.style.display === "block" ? "none" : "block";
+
+    });
+
+
+    filterOptions.forEach(function (option) {
+
+        option.addEventListener("click", function (event) {
+
+            event.stopPropagation();
+
+            currentFilter = option.dataset.filter;
+
+            updateActiveFilter();
+            searchCakes();
+
+            filterMenu.style.display = "none";
+
+        });
+
+    });
+
+
+    document.addEventListener("click", function (event) {
+
+        if (filterWrapper && !filterWrapper.contains(event.target)) {
+            filterMenu.style.display = "none";
+        }
+
+    });
+
+
+    /* =================================================
+       SEARCH / CLEAR
+    ================================================= */
+
+    searchInput.addEventListener("input", searchCakes);
+
+    clearButton.addEventListener("click", function () {
+
+        searchInput.value = "";
+        searchCakes();
+        searchInput.focus();
+
+    });
+
+
+    /* =================================================
+       START
+    ================================================= */
+
+    updateActiveFilter();
+    loadCakes();
+
+});
+</script>
+
+</body>

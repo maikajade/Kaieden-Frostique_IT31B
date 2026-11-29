@@ -1,0 +1,2665 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Kaieden Frostique</title>
+
+    <!-- =========================
+         ROLE CHECK (admin o staff)
+    ========================= -->
+    <script>
+        const isAdmin = localStorage.getItem("adminLoggedIn") === "true";
+        const isStaff = !isAdmin && localStorage.getItem("staffLoggedIn") === "true";
+
+        if (!isAdmin && !isStaff) {
+            window.location.replace("admin.html");
+        }
+
+        if (isStaff) {
+            document.documentElement.classList.add("staff");
+        }
+    </script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Poppins", Arial, sans-serif;
+            background: #F8F5EF;
+            color: #4E342E;
+        }
+
+        /* =========================
+           STAFF VIEW
+        ========================= */
+
+        html.staff .admin-only {
+            display: none !important;
+        }
+
+        html.staff .stats {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        /* =========================
+           SIDEBAR
+        ========================= */
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 240px;
+            height: 100vh;
+            background: #795548;
+            color: #FFFFFF;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin-bottom: 45px;
+        }
+
+        .admin-label {
+            text-align: center;
+            font-size: 13px;
+            color: #E9DFD0;
+            margin-bottom: 30px;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 13px 15px;
+            margin-bottom: 10px;
+            color: #FFFFFF;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #6D4C41;
+        }
+
+        .logout {
+            margin-top: auto;
+            background: #6D4C41;
+        }
+
+        .logout:hover {
+            background: #5D4037 !important;
+        }
+
+        /* =========================
+           MAIN CONTENT
+        ========================= */
+
+        .main-content {
+            margin-left: 240px;
+            min-height: 100vh;
+            padding: 35px 40px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+
+        .topbar h1 {
+            color: #795548;
+            font-size: 28px;
+        }
+
+        .welcome {
+            color: #8D7B72;
+            font-size: 14px;
+        }
+
+        /* =========================
+           STAT CARDS
+        ========================= */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        .stat-card {
+            background: #FFFFFF;
+            border-radius: 15px;
+            padding: 24px;
+            box-shadow: 0 5px 20px rgba(121, 85, 72, 0.10);
+            border-left: 5px solid #795548;
+        }
+
+        .stat-card h3 {
+            font-size: 13px;
+            color: #8D7B72;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .stat-card .number {
+            font-size: 28px;
+            font-weight: bold;
+            color: #795548;
+        }
+
+        .stat-card.pending {
+            border-left-color: #C49A6C;
+        }
+
+        .stat-card.completed {
+            border-left-color: #6B8E6B;
+        }
+
+        .stat-card.sales {
+            border-left-color: #81A6C9;
+        }
+
+        /* =========================
+           ORDERS SECTION
+        ========================= */
+
+        .orders-container {
+            background: #FFFFFF;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(121, 85, 72, 0.10);
+        }
+
+        .orders-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .orders-header h2 {
+            color: #795548;
+            font-size: 20px;
+        }
+
+        .orders-header span {
+            color: #8D7B72;
+            font-size: 13px;
+        }
+
+        /* =========================
+           TABLE
+        ========================= */
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+        }
+
+        th {
+            text-align: left;
+            padding: 14px;
+            background: #F8F5EF;
+            color: #795548;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 15px 14px;
+            border-bottom: 1px solid #EEE5DC;
+            color: #5D4037;
+            font-size: 13px;
+        }
+
+        tbody tr:hover {
+            background: #FCFAF7;
+        }
+
+        /* =========================
+           STATUS
+        ========================= */
+
+        .status {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .status.pending {
+            background: #F4E6D3;
+            color: #9A6A36;
+        }
+
+        .status.completed {
+            background: #E2F0E2;
+            color: #5F7F5F;
+        }
+
+        .status.cancelled {
+            background: #F3DDDD;
+            color: #A65C5C;
+        }
+
+        /* =========================
+           ACTION BUTTONS
+        ========================= */
+
+        .action-buttons {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .view-btn,
+        .complete-btn,
+        .delete-btn {
+            border: none;
+            color: #FFFFFF;
+            padding: 7px 10px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 10px;
+            transition: 0.2s;
+        }
+
+        .view-btn {
+            background: #795548;
+        }
+
+        .view-btn:hover {
+            background: #6D4C41;
+        }
+
+        .complete-btn {
+            background: #6B8E6B;
+        }
+
+        .complete-btn:hover {
+            background: #5F7F5F;
+        }
+
+        .delete-btn {
+            background: #B85C5C;
+        }
+
+        .delete-btn:hover {
+            background: #A34F4F;
+        }
+
+        /* =========================
+           EMPTY STATE
+        ========================= */
+
+        .empty-state {
+            text-align: center;
+            padding: 55px 20px;
+            color: #9B8980;
+            font-size: 14px;
+        }
+
+        .empty-state .icon {
+            font-size: 38px;
+            margin-bottom: 10px;
+        }
+
+        /* =========================
+           ORDER MODAL
+        ========================= */
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(78, 52, 46, 0.45);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 1000;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            width: 100%;
+            max-width: 520px;
+            background: #FFFFFF;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.20);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .modal-header h2 {
+            color: #795548;
+            font-size: 21px;
+        }
+
+        .close-btn {
+            border: none;
+            background: none;
+            color: #795548;
+            font-size: 25px;
+            cursor: pointer;
+        }
+
+        .order-detail {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .detail-box {
+            background: #F8F5EF;
+            padding: 13px;
+            border-radius: 9px;
+        }
+
+        .detail-box small {
+            display: block;
+            color: #9B8980;
+            font-size: 11px;
+            margin-bottom: 4px;
+        }
+
+        .detail-box strong {
+            color: #5D4037;
+            font-size: 13px;
+        }
+
+        .modal-total {
+            border-top: 1px solid #E9DFD0;
+            padding-top: 18px;
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            color: #795548;
+        }
+
+        /* =========================
+           CONFIRMATION MODAL
+        ========================= */
+
+        .confirm-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(78, 52, 46, 0.45);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 2000;
+        }
+
+        .confirm-modal.show {
+            display: flex;
+        }
+
+        .confirm-box {
+            width: 100%;
+            max-width: 400px;
+            background: #FFFFFF;
+            border-radius: 18px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.20);
+            animation: confirmPop 0.18s ease;
+        }
+
+        @keyframes confirmPop {
+            from {
+                opacity: 0;
+                transform: scale(0.94);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .confirm-icon {
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 18px;
+            border-radius: 50%;
+            background: #F8F5EF;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 25px;
+            color: #795548;
+            font-weight: bold;
+        }
+
+        .confirm-box h2 {
+            color: #795548;
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .confirm-box p {
+            color: #8D7B72;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .confirm-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .confirm-cancel,
+        .confirm-action {
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .confirm-cancel {
+            background: #F1ECE6;
+            color: #795548;
+        }
+
+        .confirm-cancel:hover {
+            background: #E9DFD0;
+        }
+
+        .confirm-action {
+            background: #6B8E6B;
+            color: #FFFFFF;
+        }
+
+        .confirm-action:hover {
+            background: #5F7F5F;
+        }
+
+        .confirm-action.delete-confirm {
+            background: #B85C5C;
+        }
+
+        .confirm-action.delete-confirm:hover {
+            background: #A34F4F;
+        }
+
+        /* =========================
+           RESULT NOTIFICATION MODAL
+        ========================= */
+
+        .result-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(78, 52, 46, 0.45);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 3000;
+        }
+
+        .result-modal.show {
+            display: flex;
+        }
+
+        .result-box {
+            width: 100%;
+            max-width: 390px;
+            background: #FFFFFF;
+            border-radius: 18px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.20);
+            animation: resultPop 0.18s ease;
+        }
+
+        @keyframes resultPop {
+            from {
+                opacity: 0;
+                transform: translateY(10px) scale(0.96);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .result-icon {
+            width: 62px;
+            height: 62px;
+            margin: 0 auto 18px;
+            border-radius: 50%;
+            background: #E2F0E2;
+            color: #5F7F5F;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 29px;
+            font-weight: bold;
+        }
+
+        .result-icon.error {
+            background: #F3DDDD;
+            color: #A65C5C;
+        }
+
+        .result-box h2 {
+            color: #795548;
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .result-box p {
+            color: #8D7B72;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 22px;
+        }
+
+        .result-ok {
+            border: none;
+            background: #795548;
+            color: #FFFFFF;
+            padding: 10px 28px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .result-ok:hover {
+            background: #6D4C41;
+        }
+
+        /* =========================
+           RESPONSIVE
+        ========================= */
+
+        @media (max-width: 1000px) {
+            .stats,
+            html.staff .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 700px) {
+
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+                padding: 20px;
+            }
+
+            .logo {
+                margin-bottom: 15px;
+            }
+
+            .admin-label {
+                margin-bottom: 15px;
+            }
+
+            .logout {
+                margin-top: 10px;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 25px 20px;
+            }
+
+            .stats,
+            html.staff .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                display: block;
+            }
+
+            .welcome {
+                margin-top: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- =========================
+         SIDEBAR
+    ========================= -->
+
+    <aside class="sidebar">
+
+        <div class="logo">KAIEDEN FROSTIQUE</div>
+
+        <div class="admin-label" id="panelLabel">ADMIN PANEL</div>
+
+        <a href="admindashboard.html" class="active">Dashboard</a>
+
+        <a href="adminarchive.html">Sales History</a>
+        <a href="admininventory.html">Inventory</a>
+        <a href="adminsales.html" class="admin-only">Sales</a>
+
+        <a href="adminsettings.html" class="admin-only">Settings</a>
+
+        <a href="#" class="logout" id="logoutBtn">Logout</a>
+
+    </aside>
+
+
+    <!-- =========================
+         MAIN
+    ========================= -->
+
+    <main class="main-content">
+
+        <div class="topbar">
+
+            <div>
+
+                <h1>Dashboard</h1>
+
+                <p class="welcome" id="welcomeText">
+                    Welcome back, Admin!
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- =========================
+             STAT CARDS
+        ========================= -->
+
+        <section class="stats">
+
+            <div class="stat-card">
+
+                <h3>TOTAL ORDERS</h3>
+
+                <div
+                    class="number"
+                    id="totalOrders"
+                >
+                    0
+                </div>
+
+            </div>
+
+
+            <div class="stat-card pending">
+
+                <h3>PENDING ORDERS</h3>
+
+                <div
+                    class="number"
+                    id="pendingOrders"
+                >
+                    0
+                </div>
+
+            </div>
+
+
+            <div class="stat-card completed">
+
+                <h3>COMPLETED ORDERS</h3>
+
+                <div
+                    class="number"
+                    id="completedOrders"
+                >
+                    0
+                </div>
+
+            </div>
+
+
+            <div class="stat-card sales admin-only">
+
+                <h3>TOTAL SALES</h3>
+
+                <div
+                    class="number"
+                    id="totalSales"
+                >
+                    ₱0.00
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+             ORDERS
+        ========================= -->
+
+        <section
+            class="orders-container"
+            id="orders"
+        >
+
+            <div class="orders-header">
+
+                <h2>Recent Orders</h2>
+
+                <span id="orderCount">
+                    0 orders
+                </span>
+
+            </div>
+
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>Order Number</th>
+                            <th>Customer</th>
+                            <th>Order</th>
+                            <th style="white-space:nowrap;">Date</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Payment</th>
+                            <th style="min-width:330px;">Action</th>.
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody id="ordersTableBody"></tbody>
+
+                </table>
+
+
+                <div
+                    class="empty-state"
+                    id="emptyState"
+                >
+
+                    <div class="icon">
+                        🧁
+                    </div>
+
+                    <p>
+                        No orders yet.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- =========================
+         ORDER DETAILS MODAL
+    ========================= -->
+
+    <div
+        class="modal"
+        id="orderModal"
+    >
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h2>
+                    Order Details
+                </h2>
+
+                <button
+                    class="close-btn"
+                    id="closeModal"
+                >
+                    &times;
+                </button>
+
+            </div>
+
+
+            <div
+                class="order-detail"
+                id="orderDetails"
+            ></div>
+
+
+            <div class="modal-total">
+
+                <span>
+                    Total
+                </span>
+
+                <span id="modalTotal">
+                    ₱0.00
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================
+         CONFIRMATION MODAL
+    ========================= -->
+
+    <div
+        class="confirm-modal"
+        id="confirmModal"
+    >
+
+        <div class="confirm-box">
+
+            <div
+                class="confirm-icon"
+                id="confirmIcon"
+            >
+                ?
+            </div>
+
+
+            <h2 id="confirmTitle">
+                Confirm Action
+            </h2>
+
+
+            <p id="confirmMessage">
+                Are you sure?
+            </p>
+
+
+            <div class="confirm-buttons">
+
+                <button
+                    class="confirm-cancel"
+                    id="confirmCancel"
+                >
+                    CANCEL
+                </button>
+
+
+                <button
+                    class="confirm-action"
+                    id="confirmAction"
+                >
+                    CONFIRM
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================
+         RESULT MODAL
+    ========================= -->
+
+    <div
+        class="result-modal"
+        id="resultModal"
+    >
+
+        <div class="result-box">
+
+            <div
+                class="result-icon"
+                id="resultIcon"
+            >
+                ✓
+            </div>
+
+
+            <h2 id="resultTitle">
+                Success
+            </h2>
+
+
+            <p id="resultMessage">
+                Action completed successfully.
+            </p>
+
+
+            <button
+                class="result-ok"
+                id="resultOk"
+            >
+                OK
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <script>
+
+        /* =========================
+           STAFF
+        ========================= */
+
+        if (isStaff) {
+
+            document.getElementById(
+                "panelLabel"
+            ).textContent =
+                "STAFF PANEL";
+
+
+            const staffName =
+                localStorage.getItem(
+                    "currentStaffName"
+                ) || "Staff";
+
+
+            document.getElementById(
+                "welcomeText"
+            ).textContent =
+                "Welcome back, " +
+                staffName +
+                "!";
+
+        }
+
+
+        /* =========================
+           RESULT MODAL
+        ========================= */
+
+        function showResultModal(
+            type,
+            title,
+            message
+        ) {
+
+            const modal =
+                document.getElementById(
+                    "resultModal"
+                );
+
+            const icon =
+                document.getElementById(
+                    "resultIcon"
+                );
+
+            document.getElementById(
+                "resultTitle"
+            ).textContent =
+                title;
+
+
+            document.getElementById(
+                "resultMessage"
+            ).textContent =
+                message;
+
+
+            if (type === "error") {
+
+                icon.textContent = "×";
+
+                icon.classList.add(
+                    "error"
+                );
+
+            } else {
+
+                icon.textContent = "✓";
+
+                icon.classList.remove(
+                    "error"
+                );
+
+            }
+
+
+            modal.classList.add(
+                "show"
+            );
+
+        }
+
+
+        function closeResultModal() {
+
+            document
+                .getElementById(
+                    "resultModal"
+                )
+                .classList.remove(
+                    "show"
+                );
+
+        }
+
+
+        document
+            .getElementById(
+                "resultOk"
+            )
+            .addEventListener(
+                "click",
+                closeResultModal
+            );
+
+
+        document
+            .getElementById(
+                "resultModal"
+            )
+            .addEventListener(
+                "click",
+                function (event) {
+
+                    if (
+                        event.target === this
+                    ) {
+
+                        closeResultModal();
+
+                    }
+
+                }
+            );
+
+
+        /* =========================
+           LOAD ORDERS
+        ========================= */
+                async function markPaid(id) {
+        if (!(await kfConfirmPaid())) return;
+    const fd = new FormData();
+    fd.append("id", id);
+    try {
+        const r = await fetch("API/mark_paid.php", { method: "POST", body: fd });
+        const j = await r.json();
+        if (!j.success) { alert(j.message || "Hindi ma-update. Subukan ulit."); return; }
+        location.reload();
+    } catch (e) {
+        alert("Hindi ma-update. Subukan ulit.");
+    }
+}
+
+/* ===== APPROVE / REJECT (bago) ===== */
+function kfConfirmBox(title, message, yesLabel, yesColor) {
+    return new Promise(function (resolve) {
+        const o = document.createElement("div");
+        o.style.cssText = "position:fixed;inset:0;background:rgba(62,48,40,.6);display:flex;align-items:center;justify-content:center;z-index:10001;";
+        o.innerHTML =
+            '<div style="width:420px;max-width:90%;background:#FFF;border-radius:16px;padding:34px 30px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25);font-family:inherit;">' +
+            '<div style="font-size:24px;font-weight:bold;color:#795548;margin-bottom:10px;">' + title + '</div>' +
+            '<div style="font-size:14px;color:#89796B;line-height:1.6;margin-bottom:26px;">' + message + '</div>' +
+            '<div style="display:flex;gap:12px;justify-content:center;">' +
+            '<button id="kf-box-no" style="padding:13px 24px;border:none;border-radius:6px;background:#F8F5EF;color:#3E3028;font-weight:bold;font-size:13px;cursor:pointer;">BACK</button>' +
+            '<button id="kf-box-yes" style="padding:13px 24px;border:none;border-radius:6px;background:' + yesColor + ';color:#FFF;font-weight:bold;font-size:13px;cursor:pointer;">' + yesLabel + '</button>' +
+            '</div></div>';
+        document.body.appendChild(o);
+        function close(v) { o.remove(); resolve(v); }
+        document.getElementById("kf-box-no").onclick = function () { close(false); };
+        document.getElementById("kf-box-yes").onclick = function () { close(true); };
+    });
+}
+
+async function kfOrderDecision(url, id) {
+    const fd = new FormData();
+    fd.append("id", id);
+    try {
+        const r = await fetch(url, { method: "POST", body: fd });
+        const j = await r.json();
+        if (!j.success) { alert(j.message || "Hindi ma-update. Subukan ulit."); return; }
+        location.reload();
+    } catch (e) {
+        alert("Hindi ma-update. Subukan ulit.");
+    }
+}
+
+async function approveOrder(id) {
+    if (!(await kfConfirmBox(
+        "Approve Order?",
+        "Please check the receipt first. Once approved, the order will be processed and the payment will be recorded.",
+        "APPROVE", "#6B8E6B"))) return;
+    kfOrderDecision("API/approve_order.php", id);
+}
+
+async function rejectOrder(id) {
+    if (!(await kfConfirmBox(
+        "Reject Order?",
+        "Made-cancel ang order, ibabalik ang stock ng mga cake, at mapupunta sa Sales History bilang Cancelled.",
+        "REJECT", "#B85C5C"))) return;
+    kfOrderDecision("API/reject_order.php", id);
+}
+
+function kfConfirmPaid() {
+    return new Promise(function (resolve) {
+        const o = document.createElement("div");
+        o.style.cssText = "position:fixed;inset:0;background:rgba(62,48,40,.6);display:flex;align-items:center;justify-content:center;z-index:10001;";
+        o.innerHTML =
+            '<div style="width:420px;max-width:90%;background:#FFF;border-radius:16px;padding:34px 30px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25);font-family:inherit;">' +
+            '<div style="width:72px;height:72px;border-radius:50%;background:#F8F5EF;color:#795548;font-size:34px;line-height:72px;margin:0 auto 18px;">&#10003;</div>' +
+            '<div style="font-size:24px;font-weight:bold;color:#795548;margin-bottom:10px;">Mark Balance as Paid?</div>' +
+            '<div style="font-size:14px;color:#89796B;line-height:1.6;margin-bottom:26px;">Please confirm that the remaining balance for this order has been received.</div>' +
+            '<div style="display:flex;gap:12px;justify-content:center;">' +
+            '<button id="kf-paid-no" style="padding:13px 24px;border:none;border-radius:6px;background:#F8F5EF;color:#3E3028;font-weight:bold;font-size:13px;cursor:pointer;">CANCEL</button>' +
+            '<button id="kf-paid-yes" style="padding:13px 24px;border:none;border-radius:6px;background:#6B8E6B;color:#FFF;font-weight:bold;font-size:13px;cursor:pointer;">MARK PAID</button>' +
+            '</div></div>';
+        document.body.appendChild(o);
+        function close(v) { o.remove(); resolve(v); }
+        document.getElementById("kf-paid-no").onclick = function () { close(false); };
+        document.getElementById("kf-paid-yes").onclick = function () { close(true); };
+    });
+}
+
+        async function getOrders() {
+
+            try {
+
+                const response =
+                    await fetch(
+                        "API/get_orders.php?t=" +
+                        Date.now()
+                    );
+
+
+                const result =
+                    await response.json();
+
+
+                if (!result.success) {
+
+                    console.log(
+                        result.message ||
+                        "Could not load orders."
+                    );
+
+                    return [];
+
+                }
+
+
+                return Array.isArray(
+                    result.orders
+                )
+                    ? result.orders
+                    : [];
+
+            } catch (error) {
+
+                console.log(
+                    "Could not load orders.",
+                    error
+                );
+
+                return [];
+
+            }
+
+        }
+
+
+        let orders = [];
+
+
+        /* =========================
+           GET ORDER NUMBER
+        ========================= */
+
+        function getOrderNumber(
+            order,
+            index
+        ) {
+
+            return (
+                order.orderNumber ||
+                order.order_number ||
+                order.orderNo ||
+                order.order_no ||
+                order.id ||
+                index + 1
+            );
+
+        }
+
+
+        /* =========================
+           UPDATE DASHBOARD
+        ========================= */
+
+        async function updateDashboard() {
+
+            orders =
+                await getOrders();
+
+
+            const total =
+                orders.length;
+
+
+            const pending =
+                orders.filter(
+                    function (order) {
+
+                        return String(
+                            order.status ||
+                            "Pending"
+                        ).toLowerCase() ===
+                        "pending";
+
+                    }
+                ).length;
+
+
+            const completed =
+                orders.filter(
+                    function (order) {
+
+                        return String(
+                            order.status ||
+                            ""
+                        ).toLowerCase() ===
+                        "completed";
+
+                    }
+                ).length;
+
+
+            const sales =
+                orders
+                    .filter(
+                        function (order) {
+
+                            return String(
+                                order.status ||
+                                "Pending"
+                            ).toLowerCase() !==
+                            "cancelled";
+
+                        }
+                    )
+                    .reduce(
+                        function (
+                            sum,
+                            order
+                        ) {
+
+                            return (
+                                sum +
+                                Number(
+                                    order.total ||
+                                    0
+                                )
+                            );
+
+                        },
+                        0
+                    );
+
+
+            document.getElementById(
+                "totalOrders"
+            ).textContent =
+                total;
+
+
+            document.getElementById(
+                "pendingOrders"
+            ).textContent =
+                pending;
+
+
+            document.getElementById(
+                "completedOrders"
+            ).textContent =
+                completed;
+
+
+            document.getElementById(
+                "totalSales"
+            ).textContent =
+                "₱" +
+                sales.toLocaleString(
+                    "en-PH",
+                    {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    }
+                );
+
+
+            const activeCount = orders.filter(function (o) {
+                return Number(o.archived) !== 1;
+            }).length;
+
+            document.getElementById(
+                "orderCount"
+            ).textContent =
+                activeCount +
+                (
+                    activeCount === 1
+                        ? " active order"
+                        : " active orders"
+                );
+
+        }
+
+
+        /* =========================
+           DISPLAY ORDERS
+        ========================= */
+
+        async function displayOrders() {
+
+            orders =
+                await getOrders();
+
+
+            const tableBody =
+                document.getElementById(
+                    "ordersTableBody"
+                );
+
+
+            const emptyState =
+                document.getElementById(
+                    "emptyState"
+                );
+
+
+            tableBody.innerHTML = "";
+
+
+            if (orders.filter(function (o) { return Number(o.archived) !== 1; }).length === 0) {
+
+                emptyState.style.display =
+                    "block";
+
+                return;
+
+            }
+
+
+            emptyState.style.display =
+                "none";
+
+
+            orders.forEach(
+                function (
+                    order,
+                    index
+                ) {
+
+                    if (Number(order.archived) === 1) { return; }
+
+
+                    const row =
+                        document.createElement(
+                            "tr"
+                        );
+
+
+                    const status =
+                        order.status ||
+                        "Pending";
+
+
+                    const statusClass =
+                        String(status)
+                            .toLowerCase()
+                            .replace(
+                                /\s+/g,
+                                "-"
+                            );
+
+
+                    let orderName =
+                        order.cakeName ||
+                        order.item ||
+                        order.orderNotes ||
+                        order.details ||
+                        "Cake Order";
+
+
+                    if (
+                        Array.isArray(
+                            order.items
+                        ) &&
+                        order.items.length > 0
+                    ) {
+
+                        orderName =
+                            order.items
+                                .map(
+                                    function (
+                                        item
+                                    ) {
+
+                                        return (
+                                            item.name ||
+                                            item.cakeName ||
+                                            item.item ||
+                                            "Cake"
+                                        );
+
+                                    }
+                                )
+                                .join(", ");
+
+                    }
+
+
+                    const customerName =
+                        order.customerName ||
+                        order.customer ||
+                        order.name ||
+                        "Customer";
+
+
+                    const orderDate =
+                        order.date ||
+                        order.orderDate ||
+                        "N/A";
+
+
+                    const total =
+                        Number(
+                            order.total ||
+                            0
+                        );
+
+
+                    const orderNumber =
+                        getOrderNumber(
+                            order,
+                            index
+                        );
+
+
+                    const deleteButton =
+                        `<button class="delete-btn" onclick="deleteOrder(${index})">CANCEL</button>`;
+
+
+                    let actionButtons =
+                        "";
+
+                    const approval =
+                        order.approvalStatus ||
+                        "Approved";
+
+                    const payStat =
+                        order.paymentStatus ||
+                        order.payment_status ||
+                        "Unpaid";
+
+
+                    if (
+                        String(status)
+                            .toLowerCase() ===
+                        "pending" &&
+                        approval ===
+                        "Pending Approval"
+                    ) {
+
+                        /* Hindi pa approved: walang COMPLETE, APPROVE o REJECT muna */
+                        actionButtons = `
+                            <div class="action-buttons">
+
+                                <button
+                                    class="view-btn"
+                                    onclick="viewOrder(${index})"
+                                >
+                                    VIEW
+                                </button>
+
+                                <button
+                                    class="complete-btn"
+                                    onclick="approveOrder(${order.id})"
+                                >
+                                    APPROVE
+                                </button>
+
+                                <button
+                                    class="delete-btn"
+                                    onclick="rejectOrder(${order.id})"
+                                >
+                                    REJECT
+                                </button>
+
+                            </div>
+                        `;
+
+                    } else if (
+                        String(status)
+                            .toLowerCase() ===
+                        "pending"
+                    ) {
+
+                        actionButtons = `
+                            <div class="action-buttons">
+
+                                <button
+                                    class="view-btn"
+                                    onclick="viewOrder(${index})"
+                                >
+                                    VIEW
+                                </button>
+
+                                <button
+                                    class="complete-btn"
+                                    onclick="completeOrder(${index})"
+                                >
+                                    COMPLETE
+                                </button>
+
+                                ${deleteButton}
+
+                            
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                            </div>
+                        `;
+
+                    } else {
+
+                        actionButtons = `
+                            <div class="action-buttons">
+
+                                <button
+                                    class="view-btn"
+                                    onclick="viewOrder(${index})"
+                                >
+                                    VIEW
+                                </button>
+
+                                ${deleteButton}
+
+                            </div>
+                        `;
+
+                    }
+
+
+                    row.innerHTML = `
+
+                        <td>
+                            #${orderNumber}
+                        </td>
+
+                        <td>
+                            ${customerName}
+                            ${order.contactNumber ? `<br><small style="color:#89796B;">${kfAdminEsc(order.contactNumber)}</small>` : ""}
+                        </td>
+
+                        <td>
+                            ${orderName}
+                        </td>
+
+                        <td style="white-space:nowrap;">
+                            ${orderDate}
+                        </td>
+
+                        <td>
+                            ₱${total.toLocaleString(
+                                "en-PH",
+                                {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                }
+                            )}
+                        </td>
+
+                        <td>
+                            <span
+                                class="status ${statusClass}"
+                            >
+                                ${status}
+                            </span>
+                        </td>
+
+                        <td>
+                      ${order.approvalStatus === "Pending Approval" ? `<strong style="font-size:11px;color:#C58B2B;">WAITING FOR APPROVAL</strong><br>` : ""}
+                      ${order.paymentMethod === "GCash" && Number(order.balance || 0) <= 0 ? `<span style="font-size:11px;color:#89796B;">GCash · Full ₱${Number(order.downpayment || 0).toFixed(2)}</span><br>` : (Number(order.downpayment || 0) > 0 ? `<span style="font-size:11px;color:#89796B;">${order.paymentMethod === "GCash" ? "GCash" : "Cash"} · Down ₱${Number(order.downpayment).toFixed(2)} · Bal ₱${Number(order.balance || 0).toFixed(2)}</span><br>` : (order.paymentMethod === "GCash" ? "GCash<br>" : "Cash<br>"))}
+                      <strong style="font-size:11px;color:${payStat === "Paid" ? "#2f7d4f" : payStat === "Downpayment Paid" ? "#4C7A8C" : payStat === "For Verification" ? "#C58B2B" : "#B85C5C"};">
+                       ${payStat}
+                       </strong>
+                        </td>        
+
+
+
+                    <td>
+                    <div style="display:flex;gap:6px;flex-wrap:nowrap;align-items:center;">
+                    ${actionButtons}
+                    ${(payStat === "Paid" || approval !== "Approved") ? "" : `<button class="delete-btn" style="background:#6B8E6B;white-space:nowrap;" onclick="markPaid(${order.id})">MARK BALANCE PAID</button>`}
+                    </div>
+                    </td>
+
+                    `;
+
+
+                    tableBody.appendChild(
+                        row
+                    );
+
+                }
+            );
+
+        }
+
+
+        /* =========================
+           CUSTOM CONFIRMATION
+        ========================= */
+
+        let pendingAction =
+            null;
+
+
+        async function showConfirmModal(
+            type,
+            index
+        ) {
+
+            const modal =
+                document.getElementById(
+                    "confirmModal"
+                );
+
+
+            const title =
+                document.getElementById(
+                    "confirmTitle"
+                );
+
+
+            const message =
+                document.getElementById(
+                    "confirmMessage"
+                );
+
+
+            const icon =
+                document.getElementById(
+                    "confirmIcon"
+                );
+
+
+            const actionButton =
+                document.getElementById(
+                    "confirmAction"
+                );
+
+
+            const currentOrders =
+                await getOrders();
+
+
+            const order =
+                currentOrders[index];
+
+
+            if (!order) {
+                return;
+            }
+
+
+            const orderNumber =
+                getOrderNumber(
+                    order,
+                    index
+                );
+
+
+            pendingAction = {
+                type: type,
+                index: index
+            };
+
+
+            if (
+                type ===
+                "complete"
+            ) {
+
+                icon.textContent =
+                    "✓";
+
+
+                title.textContent =
+                    "Complete Order?";
+
+
+                message.textContent =
+                    "Are you sure you want to mark Order #" +
+                    orderNumber +
+                    " as completed?";
+
+
+                actionButton.textContent =
+                    "COMPLETE";
+
+
+                actionButton.classList.remove(
+                    "delete-confirm"
+                );
+
+            }
+
+
+            if (
+                type ===
+                "delete"
+            ) {
+
+                icon.textContent =
+                    "×";
+
+
+                title.textContent =
+                    "Cancel Order?";
+
+
+                message.textContent =
+                    "Cancel Order #" +
+                    orderNumber +
+                    "? The cakes go back to stock and the order moves to Sales History.";
+
+
+                actionButton.textContent =
+                    "CANCEL ORDER";
+
+
+                actionButton.classList.add(
+                    "delete-confirm"
+                );
+
+            }
+
+
+            modal.classList.add(
+                "show"
+            );
+
+        }
+
+
+        function closeConfirmModal() {
+
+            document
+                .getElementById(
+                    "confirmModal"
+                )
+                .classList.remove(
+                    "show"
+                );
+
+
+            pendingAction =
+                null;
+
+        }
+
+
+        document
+            .getElementById(
+                "confirmCancel"
+            )
+            .addEventListener(
+                "click",
+                function () {
+
+                    closeConfirmModal();
+
+                }
+            );
+
+
+        /* =========================
+           CONFIRM ACTION
+        ========================= */
+
+        document
+            .getElementById(
+                "confirmAction"
+            )
+            .addEventListener(
+                "click",
+                async function () {
+
+                    if (
+                        !pendingAction
+                    ) {
+                        return;
+                    }
+
+
+                    const action =
+                        pendingAction;
+
+
+                    const currentOrders =
+                        await getOrders();
+
+
+                    if (
+                        !currentOrders[
+                            action.index
+                        ]
+                    ) {
+
+                        closeConfirmModal();
+
+                        return;
+
+                    }
+
+
+                    const order =
+                        currentOrders[
+                            action.index
+                        ];
+
+
+                    /* =====================
+                       COMPLETE
+                    ===================== */
+
+                    if (
+                        action.type ===
+                        "complete"
+                    ) {
+
+                        const orderNumber =
+                            getOrderNumber(
+                                order,
+                                action.index
+                            );
+
+
+                        const formData =
+                            new FormData();
+
+
+                        formData.append(
+                            "order_number",
+                            String(
+                                orderNumber
+                            )
+                        );
+
+
+                        formData.append(
+                            "status",
+                            "Completed"
+                        );
+
+
+                        try {
+
+                            const response =
+                                await fetch(
+                                    "API/update_order_status.php",
+                                    {
+                                        method: "POST",
+                                        body: formData
+                                    }
+                                );
+
+
+                            const result =
+                                await response.json();
+
+
+                            console.log(
+                                "Update result:",
+                                result
+                            );
+
+
+                            if (
+                                !result.success
+                            ) {
+
+                                closeConfirmModal();
+
+
+                                showResultModal(
+                                    "error",
+                                    "Update Failed",
+                                    result.message ||
+                                    "Failed to update order status."
+                                );
+
+
+                                return;
+
+                            }
+
+
+                            closeConfirmModal();
+
+
+                            showResultModal(
+                                "success",
+                                "Order Completed!",
+                                "Order #" +
+                                orderNumber +
+                                " is completed and moved to Sales History."
+                            );
+
+
+                            await updateDashboard();
+
+                            await displayOrders();
+
+
+                        } catch (
+                            error
+                        ) {
+
+                            console.error(
+                                "Update order status error:",
+                                error
+                            );
+
+
+                            closeConfirmModal();
+
+
+                            showResultModal(
+                                "error",
+                                "Connection Error",
+                                "Unable to connect to the server."
+                            );
+
+                        }
+
+
+                        return;
+
+                    }
+
+
+                    /* =====================
+                       DELETE
+                    ===================== */
+
+                    if (
+                        action.type ===
+                        "delete"
+                    ) {
+
+                        const orderNumber =
+                            getOrderNumber(
+                                order,
+                                action.index
+                            );
+
+
+                        const formData =
+                            new FormData();
+
+
+                        formData.append(
+                            "order_number",
+                            String(
+                                orderNumber
+                            )
+                        );
+
+
+                        try {
+
+                            const response =
+                                await fetch(
+                                    "API/cancel_order.php",
+                                    {
+                                        method: "POST",
+                                        body: formData
+                                    }
+                                );
+
+
+                            const result =
+                                await response.json();
+
+
+                            console.log(
+                                "Delete result:",
+                                result
+                            );
+
+
+                            if (
+                                !result.success
+                            ) {
+
+                                closeConfirmModal();
+
+
+                                showResultModal(
+                                    "error",
+                                    "Cancel Failed",
+                                    result.message ||
+                                    "Failed to cancel order."
+                                );
+
+
+                                return;
+
+                            }
+
+
+                            closeConfirmModal();
+
+
+                            showResultModal(
+                                "success",
+                                "Order Cancelled",
+                                "Order #" +
+                                orderNumber +
+                                " was cancelled and moved to Sales History."
+                            );
+
+
+                            await updateDashboard();
+
+                            await displayOrders();
+
+
+                        } catch (
+                            error
+                        ) {
+
+                            console.error(
+                                "Delete order error:",
+                                error
+                            );
+
+
+                            closeConfirmModal();
+
+
+                            showResultModal(
+                                "error",
+                                "Connection Error",
+                                "Unable to connect to the server."
+                            );
+
+                        }
+
+                    }
+
+                }
+            );
+
+
+        /* =========================
+           COMPLETE ORDER
+        ========================= */
+
+        function completeOrder(
+            index
+        ) {
+
+            showConfirmModal(
+                "complete",
+                index
+            );
+
+        }
+
+
+        /* =========================
+           DELETE ORDER
+        ========================= */
+
+        function deleteOrder(
+            index
+        ) {
+
+            showConfirmModal(
+                "delete",
+                index
+            );
+
+        }
+
+
+        /* =========================
+           VIEW ORDER
+        ========================= */
+
+        function kfAdminEsc(v) {
+            return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+                return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+            });
+        }
+
+        async function viewOrder(
+            index
+        ) {
+
+            orders =
+                await getOrders();
+
+
+            const order =
+                orders[index];
+
+
+            if (!order) {
+                return;
+            }
+
+
+            const details =
+                document.getElementById(
+                    "orderDetails"
+                );
+
+
+            const customerName =
+                order.customerName ||
+                order.customer ||
+                order.name ||
+                "Customer";
+
+
+            const orderName =
+                order.cakeName ||
+                order.item ||
+                order.orderNotes ||
+                order.details ||
+                "Cake Order";
+
+
+            const orderNumber =
+                getOrderNumber(
+                    order,
+                    index
+                );
+
+
+            let itemsText =
+                "";
+
+
+            if (
+                Array.isArray(
+                    order.items
+                ) &&
+                order.items.length > 0
+            ) {
+
+                itemsText =
+                    order.items
+                        .map(
+                            function (
+                                item
+                            ) {
+
+                                const name =
+                                    item.name ||
+                                    item.cakeName ||
+                                    item.item ||
+                                    "Cake";
+
+
+                                const quantity =
+                                    item.quantity ||
+                                    1;
+
+
+                                return (
+                                    name +
+                                    " × " +
+                                    quantity
+                                );
+
+                            }
+                        )
+                        .join(", ");
+
+            }
+
+
+            details.innerHTML = `
+
+                <div class="detail-box">
+
+                    <small>
+                        Order Number
+                    </small>
+
+                    <strong>
+                        #${orderNumber}
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-box">
+
+                    <small>
+                        Customer
+                    </small>
+
+                    <strong>
+                        ${customerName}
+                    </strong>
+
+                </div>
+
+                ${order.contactNumber ? `
+                <div class="detail-box">
+                    <small>Contact Number</small>
+                    <strong><a href="tel:${kfAdminEsc(order.contactNumber)}" style="color:inherit;">${kfAdminEsc(order.contactNumber)}</a></strong>
+                </div>` : ""}
+
+
+                <div class="detail-box">
+
+                    <small>
+                        Cake / Order
+                    </small>
+
+                    <strong>
+                        ${orderName}
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-box">
+
+                    <small>
+                        Quantity
+                    </small>
+
+                    <strong>
+                        ${
+                            Array.isArray(
+                                order.items
+                            ) &&
+                            order.items.length > 0
+
+                            ? order.items.reduce(
+                                function (
+                                    total,
+                                    item
+                                ) {
+
+                                    return (
+                                        total +
+                                        Number(
+                                            item.quantity ||
+                                            1
+                                        )
+                                    );
+
+                                },
+                                0
+                            )
+
+                            : Number(
+                                order.quantity ||
+                                1
+                            )
+                        }
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-box">
+
+                    <small>
+                        Date
+                    </small>
+
+                    <strong>
+                        ${order.date || "N/A"}
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-box">
+
+                    <small>
+                        Status
+                    </small>
+
+                    <strong>
+                        ${order.status || "Pending"}
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-box">
+                    <small>Approval</small>
+                    <strong>${kfAdminEsc(order.approvalStatus || "Approved")}</strong>
+                </div>
+
+                <div class="detail-box">
+                    <small>Payment</small>
+                    <strong>${order.paymentMethod === "GCash" ? "GCash (Full Payment)" : "Cash (Downpayment + Balance on Delivery)"} · ${kfAdminEsc(order.paymentStatus || "Unpaid")}</strong>
+                </div>
+
+                ${Number(order.downpayment || 0) > 0 ? `
+                <div class="detail-box">
+                    <small>${order.paymentMethod === "GCash" && Number(order.balance || 0) <= 0 ? "Full Payment" : "Downpayment"}</small>
+                    <strong>₱${Number(order.downpayment).toFixed(2)}</strong>
+                </div>
+
+                ${Number(order.balance || 0) > 0 ? `
+                <div class="detail-box">
+                    <small>Balance (cash on delivery)</small>
+                    <strong>₱${Number(order.balance || 0).toFixed(2)}</strong>
+                </div>` : ""}` : ""}
+
+                ${order.receiptPath ? `
+                <div class="detail-box" style="grid-column: 1 / -1;">
+                    <small>Payment Receipt</small>
+                    <a href="${kfAdminEsc(order.receiptPath)}" target="_blank" rel="noopener">
+                        <img src="${kfAdminEsc(order.receiptPath)}" alt="Receipt" style="display:block;max-width:100%;max-height:340px;margin-top:8px;border:1px solid #E5DBCE;border-radius:6px;">
+                    </a>
+                    <div style="font-size:11px;color:#89796B;margin-top:4px;">Click the image to view it in full.</div>
+                </div>` : ""}
+
+                ${order.gcashReference ? `
+                <div class="detail-box">
+                    <small>GCash Reference No.</small>
+                    <strong>${kfAdminEsc(order.gcashReference)}</strong>
+                </div>` : ""}
+
+                ${order.lastName ? `
+                <div class="detail-box" style="grid-column: 1 / -1;">
+                    <small>Name (Last / First / Middle / Suffix)</small>
+                    <strong>${kfAdminEsc(order.lastName)} / ${kfAdminEsc(order.firstName)} / ${kfAdminEsc(order.middleName || "—")} / ${kfAdminEsc(order.suffix || "—")}</strong>
+                </div>` : ""}
+
+                <div class="detail-box" style="grid-column: 1 / -1;">
+                    <small>Deliver To</small>
+                    <strong>${kfAdminEsc(order.street || "N/A")}${order.unit ? ", " + kfAdminEsc(order.unit) : ""}</strong>
+                    ${order.deliveryInstruction ? `<div style="font-size:12px;color:#89796B;margin-top:4px;">Instruction: ${kfAdminEsc(order.deliveryInstruction)}</div>` : ""}
+                    ${order.latitude && order.longitude ? `<a href="https://www.google.com/maps?q=${encodeURIComponent(order.latitude)},${encodeURIComponent(order.longitude)}" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px;font-size:12px;color:#795548;">Open pin in Google Maps</a>` : ""}
+                </div>
+
+                ${
+                    itemsText
+
+                        ? `
+
+                            <div
+                                class="detail-box"
+                                style="grid-column: 1 / -1;"
+                            >
+
+                                <small>
+                                    Items
+                                </small>
+
+                                <strong>
+                                    ${itemsText}
+                                </strong>
+
+                            </div>
+
+                          `
+
+                        : ""
+                }
+
+            `;
+
+
+            document.getElementById(
+                "modalTotal"
+            ).textContent =
+
+                "₱" +
+                Number(
+                    order.total || 0
+                ).toLocaleString(
+                    "en-PH",
+                    {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    }
+                );
+
+
+            document
+                .getElementById(
+                    "orderModal"
+                )
+                .classList.add(
+                    "show"
+                );
+
+        }
+
+
+        /* =========================
+           CLOSE ORDER MODAL
+        ========================= */
+
+        document
+            .getElementById(
+                "closeModal"
+            )
+            .addEventListener(
+                "click",
+                function () {
+
+                    document
+                        .getElementById(
+                            "orderModal"
+                        )
+                        .classList.remove(
+                            "show"
+                        );
+
+                }
+            );
+
+
+        document
+            .getElementById(
+                "orderModal"
+            )
+            .addEventListener(
+                "click",
+                function (event) {
+
+                    if (
+                        event.target ===
+                        this
+                    ) {
+
+                        this.classList.remove(
+                            "show"
+                        );
+
+                    }
+
+                }
+            );
+
+
+        /* =========================
+           CLOSE CONFIRM MODAL
+        ========================= */
+
+        document
+            .getElementById(
+                "confirmModal"
+            )
+            .addEventListener(
+                "click",
+                function (event) {
+
+                    if (
+                        event.target ===
+                        this
+                    ) {
+
+                        closeConfirmModal();
+
+                    }
+
+                }
+            );
+
+
+        /* =========================
+           LOGOUT
+        ========================= */
+
+        document
+            .getElementById(
+                "logoutBtn"
+            )
+            .addEventListener(
+                "click",
+                function (event) {
+
+                    event.preventDefault();
+                    fetch("API/logout.php").catch(function () {});
+
+
+                    localStorage.removeItem(
+                        "adminLoggedIn"
+                    );
+
+                    localStorage.removeItem(
+                        "currentAdmin"
+                    );
+
+                    localStorage.removeItem(
+                        "staffLoggedIn"
+                    );
+
+                    localStorage.removeItem(
+                        "currentStaff"
+                    );
+
+                    localStorage.removeItem(
+                        "currentRole"
+                    );
+
+
+                    window.location.href =
+                        isStaff
+                            ? "stafflogin.html"
+                            : "admin.html";
+
+                }
+            );
+
+
+        /* =========================
+           AUTO REFRESH
+        ========================= */
+
+        window.addEventListener(
+            "storage",
+            function (event) {
+
+                if (
+                    event.key ===
+                    "orders"
+                ) {
+
+                    updateDashboard();
+
+                    displayOrders();
+
+                }
+
+            }
+        );
+
+
+        /* =========================
+           INITIAL LOAD
+        ========================= */
+
+        updateDashboard();
+
+        displayOrders();
+
+    </script>
+
+</body>
+
+</html>

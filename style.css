@@ -1,0 +1,318 @@
+:root {
+    --cream: #F8F5EF;
+    --beige: #E9DFD0;
+    --sand: #D8C3A5;
+    --brown: #795548;
+    --dark: #3E3028;
+    --muted: #89796B;
+    --white: #FFFFFF;
+    --border: #E5DBCE;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 100px;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: var(--cream);
+    color: var(--dark);
+    line-height: 1.6;
+}
+
+header {
+    background: rgba(248,245,239,0.96);
+    width: 100%;
+    padding: 22px 8%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    backdrop-filter: blur(12px);
+    background: var(--cream);
+    border-bottom: 1px solid var(--border);
+}
+
+.logo {
+    color: var(--dark);
+    text-decoration: none;
+    font-family: Georgia, serif;
+    font-size: 27px;
+    font-weight: bold;
+    letter-spacing: 5px;
+}
+
+nav {
+    display: flex;
+    gap: 25px;
+    flex-wrap: wrap;
+}
+
+nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    transition: 0.2s;
+    font-weight: 500;
+}
+
+nav a:hover {
+    color: var(--brown);
+}
+
+section {
+    padding: 85px 8%;
+}
+
+main {
+    width: 100%;
+    min-height: 70vh;
+}
+
+.about-section {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 80px 30px;
+}
+
+.section-title {
+    text-align: center;
+    color: var(--dark);
+    font-family: Georgia, serif;
+    font-size: 42px;
+    font-weight: 400;
+    margin-bottom: 12px;
+}
+
+.section-subtitle {
+    text-align: center;
+    color: var(--muted);
+    font-size: 15px;
+    margin-bottom: 50px;
+}
+
+.features {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+}
+
+.feature {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 5px 18px rgba(62, 48, 40, 0.06);
+    transition: all 0.3s ease;
+}
+
+.feature:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 28px rgba(62, 48, 40, 0.12);
+}
+
+.feature h3 {
+    color: var(--dark);
+    font-family: Georgia, serif;
+    font-size: 21px;
+    font-weight: 500;
+    margin-top: 15px;
+}
+
+.feature p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+    margin-top: 10px;
+    min-height: 65px;
+}
+
+.cake-image {
+    width: 100%;
+    height: 260px;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
+}
+
+.btn {
+    display: inline-block;
+    padding: 13px 25px;
+    background: var(--brown);
+    color: var(--white);
+    border: 1px solid var(--brown);
+    border-radius: 5px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 15px;
+}
+
+.btn:hover {
+    background: var(--dark);
+    border-color: var(--dark);
+    transform: translateY(-2px);
+}
+
+.full-btn {
+    width: 100%;
+}
+
+.feature > div {
+    margin-top: 15px;
+}
+
+.basket-btn {
+    width: 45px;
+    height: 42px;
+    padding: 0;
+    margin-right: 6px;
+    background: var(--beige);
+    color: var(--dark);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    font-size: 19px;
+    cursor: pointer;
+    vertical-align: middle;
+    transition: all 0.3s ease;
+}
+
+.basket-btn:hover {
+    background: var(--brown);
+    color: var(--white);
+    transform: translateY(-2px);
+}
+
+.buy-now-btn {
+    margin-top: 0;
+    vertical-align: middle;
+}
+
+
+/* =====================================================
+   FOOTER
+===================================================== */
+
+footer {
+    margin-top: 40px;
+    padding: 45px 20px;
+    text-align: center;
+    background: #3E3028;
+    color: #E9DFD0;
+    border-top: 1px solid #3E3028;
+}
+
+footer h2 {
+    color: #F8F5EF;
+    font-family: Georgia, serif;
+    font-size: 24px;
+    margin-bottom: 8px;
+}
+
+footer p {
+    margin: 5px 0;
+    font-size: 13px;
+}
+
+footer a {
+    color: #D8C3A5;
+    text-decoration: none;
+}
+
+footer a:hover {
+    color: #F8F5EF;
+}
+
+
+/* =====================================================
+   HERO
+===================================================== */
+
+.hero {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    min-height: 600px;
+    padding: 70px 8%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 50px;
+    background: linear-gradient(135deg, #F6EFE6 0%, #EDE2D4 50%, #E6D5BD 100%);
+}
+
+.hero-text {
+    flex: 1;
+}
+
+.eyebrow {
+    color: var(--brown);
+    font-size: 12px;
+    letter-spacing: 4px;
+    font-weight: 700;
+}
+
+.hero h1 {
+    margin: 18px 0;
+    color: var(--dark);
+    font-family: Georgia, serif;
+    font-size: 64px;
+    line-height: 1.05;
+    font-weight: 400;
+}
+
+.hero p {
+    max-width: 580px;
+    color: #7A5A4C;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+.hero .btn {
+    background: var(--dark);
+    border-color: var(--dark);
+}
+
+.hero .btn:hover {
+    background: #2A201B;
+    border-color: #2A201B;
+}
+
+
+/* =====================================================
+   CART
+===================================================== */
+
+.cart-section {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 80px 30px;
+}
+
+
+/* =====================================================
+   FEATURE ICONS (laki ng emoji sa About section)
+===================================================== */
+
+.feature > .feature-icon {
+    font-size: 64px;     /* palitan: 48 hanggang 80 */
+    line-height: 1;
+    margin-top: 10px;
+    margin-bottom: 5px;
+}

@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Customize Cake | Kaieden Frostique</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+
+    <style>
+
+        /* =====================================================
+           HEADER
+        ===================================================== */
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #F8F5EF;
+            color: #3E3028;
+            line-height: 1.6;
+        }
+
+        header {
+            width: 100%;
+            padding: 22px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #F8F5EF;
+            border-bottom: 1px solid #E5DBCE;
+        }
+
+        header .logo {
+            color: #3E3028;
+            text-decoration: none;
+            font-family: Georgia, serif;
+            font-size: 22px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        header nav {
+            display: flex;
+            gap: 25px;
+        }
+
+        header nav a {
+            color: #3E3028;
+            text-decoration: none;
+            font-size: 14px;
+            transition: 0.3s ease;
+        }
+
+        header nav a:hover {
+            color: #795548;
+        }
+
+
+        /* =====================================================
+           MAIN TITLE
+        ===================================================== */
+
+        #customize {
+            width: 100%;
+        }
+
+        #customize .section-title {
+            text-align: center;
+            color: #3E3028;
+            font-family: Georgia, serif;
+            font-size: 42px;
+            font-weight: 400;
+            margin-bottom: 12px;
+        }
+
+        #customize .section-subtitle {
+            text-align: center;
+            color: #89796B;
+            font-size: 15px;
+            margin-bottom: 50px;
+        }
+
+
+        /* =====================================================
+           CUSTOMIZER
+        ===================================================== */
+
+        #customize .customizer {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 70px 30px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+        }
+
+
+        /* =====================================================
+           CAKE PREVIEW
+        ===================================================== */
+
+        #customize .preview {
+            background: #FFFFFF;
+            border: 1px solid #E5DBCE;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 5px 18px rgba(62, 48, 40, 0.06);
+        }
+
+        #customize .preview h3 {
+            color: #3E3028;
+            font-family: Georgia, serif;
+            font-size: 25px;
+            margin-bottom: 10px;
+        }
+
+        #customize .preview-hint {
+            color: #89796B;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        #customize .cake-stage {
+            min-height: 350px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        #customize .cake {
+            width: 240px;
+            position: relative;
+            margin-top: 20px;
+        }
+
+        #customize .cake-top {
+            width: 240px;
+            height: 70px;
+            border-radius: 50%;
+            background: #f6b6d0;
+            border: 3px solid rgba(0, 0, 0, 0.08);
+            position: relative;
+            z-index: 2;
+        }
+
+        #customize .cake-side {
+            width: 240px;
+            height: 150px;
+            margin-top: -35px;
+            background: #f6b6d0;
+            border-radius: 0 0 25px 25px;
+            border: 3px solid rgba(0, 0, 0, 0.08);
+        }
+
+        #customize .cake-decoration {
+            position: absolute;
+            top: 20px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            font-size: 25px;
+            z-index: 3;
+        }
+
+        #customize .cake-decoration span {
+            margin: 0 4px;
+        }
+
+        #customize .cake-plate {
+            width: 290px;
+            height: 18px;
+            background: #E9DFD0;
+            border: 1px solid #D8C3A5;
+            border-radius: 50%;
+            margin-top: -5px;
+        }
+
+        #customize .cake-label {
+            color: #3E3028;
+            font-family: Georgia, serif;
+            font-size: 23px;
+            margin-top: 15px;
+        }
+
+        #customize .price-box {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            padding: 18px 0;
+            border-top: 1px solid #E5DBCE;
+        }
+
+        #customize .price-box span:first-child {
+            color: #89796B;
+            font-size: 13px;
+        }
+
+        #customize .price-box .price {
+            color: #795548;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+
+        /* =====================================================
+           FORM
+        ===================================================== */
+
+        #customize .form-card {
+            background: #FFFFFF;
+            border: 1px solid #E5DBCE;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 5px 18px rgba(62, 48, 40, 0.06);
+        }
+
+        #customize .field {
+            margin-bottom: 20px;
+        }
+
+        #customize .field label {
+            display: block;
+            color: #3E3028;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        #customize .field input,
+        #customize .field select {
+            width: 100%;
+            padding: 11px 13px;
+            background: #F8F5EF;
+            color: #3E3028;
+            border: 1px solid #E5DBCE;
+            border-radius: 5px;
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+        }
+
+        #customize .field input:focus,
+        #customize .field select:focus {
+            border-color: #795548;
+        }
+
+
+        /* =====================================================
+           COLOR OPTIONS
+        ===================================================== */
+
+        #customize .color-options {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        #customize .color-choice {
+            width: 35px;
+            height: 35px;
+            padding: 0;
+            margin: 0;
+            border-radius: 50%;
+            border: 2px solid #E5DBCE;
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+
+        #customize .color-choice:hover {
+            transform: scale(1.08);
+        }
+
+        #customize .color-choice.selected {
+            border: 3px solid #795548;
+            box-shadow: 0 0 0 2px #FFFFFF inset;
+        }
+
+        #customize .color-label {
+            color: #89796B;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+
+        /* =====================================================
+           BUTTON
+        ===================================================== */
+
+        #customize .full-btn {
+            width: 100%;
+            padding: 13px 25px;
+            margin-top: 15px;
+            background: #795548;
+            color: #FFFFFF;
+            border: 1px solid #795548;
+            border-radius: 5px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        #customize .full-btn:hover {
+            background: #3E3028;
+            border-color: #3E3028;
+            transform: translateY(-2px);
+        }
+
+        #customize #cart-notice {
+            color: #89796B;
+            font-size: 13px;
+            text-align: center;
+            margin-top: 12px;
+        }
+
+
+        /* =====================================================
+           ABOUT
+        ===================================================== */
+
+        #about {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 80px 30px;
+        }
+
+
+        /* =====================================================
+           FOOTER
+        ===================================================== */
+
+        footer {
+            margin-top: 40px;
+            padding: 45px 20px;
+            text-align: center;
+            background: #E9DFD0;
+            color: #89796B;
+            border-top: 1px solid #E5DBCE;
+        }
+
+        footer h2 {
+            color: #3E3028;
+            font-family: Georgia, serif;
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        footer p {
+            margin: 5px 0;
+            font-size: 13px;
+        }
+
+        footer a {
+            color: #795548;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            color: #3E3028;
+        }
+
+
+        /* =====================================================
+           RESPONSIVE
+        ===================================================== */
+
+        @media (max-width: 900px) {
+
+            header {
+                padding: 20px 5%;
+            }
+
+            #customize .customizer {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+
+        @media (max-width: 600px) {
+
+            header {
+                padding: 18px 20px;
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            header nav {
+                gap: 18px;
+            }
+
+            #customize .section-title {
+                font-size: 32px;
+            }
+
+            #customize .customizer {
+                padding: 50px 18px;
+            }
+
+            #customize .preview,
+            #customize .form-card {
+                padding: 20px;
+            }
+
+            #customize .cake {
+                transform: scale(0.9);
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<header>
+
+    <a href="index.html" class="logo">
+        KAIEDEN FROSTIQUE
+    </a>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="cart.html">Cart</a>
+        <a href="#about">About</a>
+    </nav>
+
+</header>
+
+
+<main>
+
+    <!-- =========================
+         CUSTOMIZE
+    ========================== -->
+
+    <section id="customize">
+
+        <h2 class="section-title">
+            Customize Your Own Cake
+        </h2>
+
+        <p class="section-subtitle">
+            Your cake, your style, your sweetest creation.
+        </p>
+
+
+        <div class="customizer">
+
+
+            <!-- =========================
+                 CAKE PREVIEW
+            ========================== -->
+
+            <div class="preview">
+
+                <h3>
+                    Your Cake Preview
+                </h3>
+
+                <p class="preview-hint">
+                    Your selections will update the preview.
+                </p>
+
+
+                <div class="cake-stage">
+
+                    <div
+                        class="cake"
+                        id="cake-preview">
+
+                        <div class="cake-top"></div>
+
+                        <div class="cake-side"></div>
+
+
+                        <div
+                            class="cake-decoration"
+                            id="cake-decoration">
+
+                            <span>🍓</span>
+                            <span>🍓</span>
+                            <span>🍓</span>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="cake-plate"></div>
+
+
+                    <div
+                        class="cake-label"
+                        id="preview-name">
+
+                        Strawberry Dream
+
+                    </div>
+
+                </div>
+
+
+                <div class="price-box">
+
+                    <span>
+                        Estimated Price
+                    </span>
+
+                    <span
+                        class="price"
+                        id="preview-price">
+
+                        ₱700.00
+
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- =========================
+                 FORM
+            ========================== -->
+
+            <div class="form-card">
+
+
+                <!-- CAKE NAME -->
+
+                <div class="field">
+
+                    <label for="cake-name">
+                        Cake Name (optional)
+                    </label>
+
+                    <input
+                        type="text"
+                        id="cake-name"
+                        placeholder="e.g. Birthday Dream"
+                        maxlength="35">
+
+                </div>
+
+
+                <!-- FLAVOR -->
+
+                <div class="field">
+
+                    <label for="flavor">
+                        1. Choose Your Flavor
+                    </label>
+
+                    <select id="flavor">
+
+                        <option value="Chocolate">
+                            Chocolate
+                        </option>
+
+                        <option value="Vanilla">
+                            Vanilla
+                        </option>
+
+                        <option value="Strawberry">
+                            Strawberry
+                        </option>
+
+                        <option value="Red Velvet">
+                            Red Velvet
+                        </option>
+
+                        <option value="Cookies and Cream">
+                            Cookies and Cream
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- SIZE -->
+
+                <div class="field">
+
+                    <label for="size">
+                        2. Choose Your Cake Size
+                    </label>
+
+                    <select id="size">
+
+                        <option value="6-inch">
+                            6-inch — ₱650
+                        </option>
+
+                        <option value="8-inch">
+                            8-inch — ₱900
+                        </option>
+
+                        <option value="10-inch">
+                            10-inch — ₱1,300
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- COLOR -->
+
+                <div class="field">
+
+                    <label>
+                        3. Choose Your Frosting Color
+                    </label>
+
+
+                    <div class="color-options">
+
+                        <button
+                            type="button"
+                            class="color-choice selected"
+                            data-color="#f6b6d0"
+                            data-name="Pink"
+                            style="background-color:#f6b6d0;"
+                            aria-label="Pink frosting"
+                            aria-pressed="true">
+                        </button>
+
+
+                        <button
+                            type="button"
+                            class="color-choice"
+                            data-color="#b8d8f0"
+                            data-name="Blue"
+                            style="background-color:#b8d8f0;"
+                            aria-label="Blue frosting"
+                            aria-pressed="false">
+                        </button>
+
+
+                        <button
+                            type="button"
+                            class="color-choice"
+                            data-color="#d8c5ef"
+                            data-name="Lavender"
+                            style="background-color:#d8c5ef;"
+                            aria-label="Lavender frosting"
+                            aria-pressed="false">
+                        </button>
+
+
+                        <button
+                            type="button"
+                            class="color-choice"
+                            data-color="#fff0c9"
+                            data-name="Cream"
+                            style="background-color:#fff0c9;"
+                            aria-label="Cream frosting"
+                            aria-pressed="false">
+                        </button>
+
+
+                        <button
+                            type="button"
+                            class="color-choice"
+                            data-color="#b7d8b0"
+                            data-name="Mint"
+                            style="background-color:#b7d8b0;"
+                            aria-label="Mint frosting"
+                            aria-pressed="false">
+                        </button>
+
+                    </div>
+
+
+                    <p
+                        id="color-name"
+                        class="color-label">
+
+                        Selected: Pink
+
+                    </p>
+
+                </div>
+
+
+                <!-- TOPPING -->
+
+                <div class="field">
+
+                    <label for="topping">
+                        4. Choose Your Toppings
+                    </label>
+
+                    <select id="topping">
+
+                        <option value="Strawberries">
+                            Strawberries (+₱50)
+                        </option>
+
+                        <option value="Sprinkles">
+                            Sprinkles (+₱30)
+                        </option>
+
+                        <option value="Chocolate Chips">
+                            Chocolate Chips (+₱40)
+                        </option>
+
+                        <option value="Macarons">
+                            Macarons (+₱100)
+                        </option>
+
+                        <option value="Pearls">
+                            Sugar Pearls (+₱60)
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- MESSAGE -->
+
+                <div class="field">
+
+                    <label for="message">
+                        5. Cake Message (optional)
+                    </label>
+
+                    <input
+                        type="text"
+                        id="message"
+                        maxlength="35"
+                        placeholder="e.g. Happy Birthday!">
+
+                </div>
+
+
+                <!-- ADD TO CART -->
+
+                <button
+                    type="button"
+                    class="btn full-btn"
+                    id="add-to-cart">
+
+                    Add Custom Cake to Cart +
+
+                </button>
+
+
+                <p
+                    id="cart-notice"
+                    role="status">
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================
+         ABOUT
+    ========================== -->
+
+    <section
+        id="about"
+        class="about-section">
+
+        <h2 class="section-title">
+            About Kaieden Frostique
+        </h2>
+
+        <p class="section-subtitle">
+            Your Imagination, Our Creation.
+        </p>
+
+    </section>
+
+</main>
+
+
+<!-- =========================
+     FOOTER
+========================= -->
+
+<footer>
+
+    <h2>
+        KAIEDEN FROSTIQUE
+    </h2>
+
+    <p>
+        <i>
+            Your Imagination, Our Creation
+        </i>
+    </p>
+
+    <p>
+        Created by Kaia, Aeia &amp; Denmart
+    </p>
+
+    <p>
+        © 2026 Kaieden Frostique Custom Cake Studio
+    </p>
+
+    <p>
+        <a href="index.html">
+            ← Back to Home
+        </a>
+    </p>
+
+</footer>
+
+</body>
+</html>

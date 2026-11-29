@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Staff | Kaieden Frostique</title>
+    <link rel="stylesheet" href="auth.css">
+
+    <!-- Admin lang ang pwedeng pumasok dito -->
+    <script>
+        if (localStorage.getItem("adminLoggedIn") !== "true") {
+            window.location.replace("admin.html");
+        }
+    </script>
+</head>
+
+<body>
+
+    <div class="admin-container">
+
+        <div class="admin-logo">KAIEDEN FROSTIQUE</div>
+        <div class="admin-subtitle">Register Staff Account</div>
+
+        <form id="staffRegisterForm">
+
+            <div class="form-group">
+                <label for="staffLast">Last name</label>
+                <input type="text" id="staffLast" placeholder="Last name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="staffFirst">First name</label>
+                <input type="text" id="staffFirst" placeholder="First name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="staffMiddle">Middle name (optional)</label>
+                <input type="text" id="staffMiddle" placeholder="Middle name">
+            </div>
+
+            <div class="form-group">
+                <label for="staffSuffix">Suffix (optional)</label>
+                <input type="text" id="staffSuffix" placeholder="Jr., Sr., III">
+            </div>
+
+            <div class="form-group">
+                <label for="staffEmail">Email</label>
+                <input type="email" id="staffEmail" placeholder="Enter staff email" required>
+            </div>
+
+            <div class="form-group">
+                <label for="staffPassword">Password</label>
+                <input type="password" id="staffPassword" placeholder="At least 6 characters" required>
+            </div>
+
+            <div class="form-group">
+                <label for="staffConfirm">Confirm password</label>
+                <input type="password" id="staffConfirm" placeholder="Re-enter the password" required>
+            </div>
+
+            <button type="submit" class="login-btn">Register Staff</button>
+
+            <p id="message"></p>
+
+        </form>
+
+        <a href="admindashboard.html" class="back-link">← Back to Dashboard</a>
+
+    </div>
+
+    <script src="staffregister.js"></script>
+
+</body>
+</html>
